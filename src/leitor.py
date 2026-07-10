@@ -1,12 +1,7 @@
 """
-==========================================================
-Projeto........: BASE_SERVICOS
-Arquivo........: leitor.py
-Versão.........: 0.2.0
-Autor..........: Ricardo Wagner Teixeira
-Arquitetura....: Projeto desenvolvido em conjunto com Nilix
-Objetivo.......: Leitura do relatório do ERP
-==========================================================
+Projeto BASE_SERVICOS
+Módulo de leitura do relatório ERP
+Versão 0.2.1
 """
 
 from pathlib import Path
@@ -14,9 +9,6 @@ import pandas as pd
 
 
 class LeitorRelatorio:
-    """
-    Responsável por localizar e carregar o relatório do ERP.
-    """
 
     def __init__(self):
 
@@ -42,4 +34,3 @@ class LeitorRelatorio:
         )
 
         return df
-    

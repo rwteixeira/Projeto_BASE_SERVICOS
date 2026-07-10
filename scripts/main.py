@@ -1,32 +1,58 @@
 """
-==========================================================
-Projeto........: BASE_SERVICOS
-Arquivo........: main.py
-Versão.........: 0.2.0
-Autor..........: Ricardo Wagner Teixeira
-Arquitetura....: Projeto desenvolvido em conjunto com Nilix
-Objetivo.......: Inicialização do projeto
-==========================================================
+Projeto BASE_SERVICOS
+Versão 0.2.1
 """
 
 from src.leitor import LeitorRelatorio
+from src.normalizador import NormalizadorServicos
+
+
+CONTRATO_TESTE = 661
 
 
 def main():
 
     print("=" * 60)
     print("Projeto BASE_SERVICOS")
-    print("Versão 0.2.0")
+    print("Versão 0.2.1")
     print("=" * 60)
 
     leitor = LeitorRelatorio()
 
     df = leitor.carregar()
 
-    print("\nRelatório carregado com sucesso.")
+    contrato = df.loc[df["Nº"] == CONTRATO_TESTE]
 
-    print(f"\nContratos encontrados : {len(df)}")
-    print(f"Colunas...............: {len(df.columns)}")
+    if contrato.empty:
+
+        print(f"\nContrato {CONTRATO_TESTE} não encontrado.")
+
+        return
+
+    registro = contrato.iloc[0]
+
+    print(f"\nContrato : {registro['Nº']}")
+    print(f"Cliente  : {registro['Cliente']}")
+
+    normalizador = NormalizadorServicos()
+
+    servicos = normalizador.normalizar(
+        registro["Serviços"]
+    )
+
+    print("\nSERVIÇOS")
+
+    print("-" * 60)
+
+    for servico in servicos:
+
+        print(
+            f"{servico['seq']:02d} - {servico['texto']}"
+        )
+
+    print("-" * 60)
+
+    print(f"Total de serviços: {len(servicos)}")
 
 
 if __name__ == "__main__":
