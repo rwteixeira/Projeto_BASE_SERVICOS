@@ -1,39 +1,33 @@
-from pathlib import Path
-import pandas as pd
+"""
+==========================================================
+Projeto........: BASE_SERVICOS
+Arquivo........: main.py
+Versão.........: 0.2.0
+Autor..........: Ricardo Wagner Teixeira
+Arquitetura....: Projeto desenvolvido em conjunto com Nilix
+Objetivo.......: Inicialização do projeto
+==========================================================
+"""
 
-print("=" * 60)
-print("Projeto BASE_SERVICOS")
-print("Versão 0.1")
-print("=" * 60)
+from src.leitor import LeitorRelatorio
 
-# Localiza a pasta raiz do projeto
-PASTA_RAIZ = Path(__file__).resolve().parent.parent
-PASTA_DADOS = PASTA_RAIZ / "dados"
 
-# Procura arquivos Excel
-arquivos = list(PASTA_DADOS.glob("*.xlsx"))
+def main():
 
-if not arquivos:
-    print("\nERRO: Nenhum arquivo Excel encontrado na pasta 'dados'.")
-    exit()
+    print("=" * 60)
+    print("Projeto BASE_SERVICOS")
+    print("Versão 0.2.0")
+    print("=" * 60)
 
-arquivo = arquivos[0]
+    leitor = LeitorRelatorio()
 
-print(f"\nArquivo encontrado:")
-print(f"   {arquivo.name}")
+    df = leitor.carregar()
 
-print("\nLendo planilha...")
+    print("\nRelatório carregado com sucesso.")
 
-df = pd.read_excel(arquivo)
+    print(f"\nContratos encontrados : {len(df)}")
+    print(f"Colunas...............: {len(df.columns)}")
 
-print("\nLeitura concluída com sucesso!")
 
-print(f"\nLinhas : {len(df):,}")
-print(f"Colunas: {len(df.columns)}")
-
-print("\nCabeçalhos encontrados:\n")
-
-for coluna in df.columns:
-    print(f" - {coluna}")
-
-print("\nProcessamento finalizado.")
+if __name__ == "__main__":
+    main()
