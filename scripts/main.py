@@ -39,6 +39,19 @@ def main():
     servicos = normalizador.normalizar(
         registro["Serviços"]
     )
+    """
+    # -------------------------
+    print("\n=== DEBUG ===")
+    print(type(servicos))
+    print(servicos)
+
+    if servicos:
+        print("\nPrimeiro serviço:")
+        print(servicos[0])
+        print("Chaves:", servicos[0].keys())
+    print("=== FIM DEBUG ===\n")
+    # -------------------------
+    """
 
     print("\nSERVIÇOS")
 
@@ -46,13 +59,19 @@ def main():
 
     for servico in servicos:
 
-        print(
-            f"{servico['seq']:02d} - {servico['texto']}"
-        )
+        print()
 
-    print("-" * 60)
+        print(f"Serviço {servico['seq']:02d}")
 
-    print(f"Total de serviços: {len(servicos)}")
+        print(f"  Código.....: {servico['codigo']}")
+
+        print(f"  Plano......: {servico['plano']}")
+
+        print(f"  Categoria..: {servico['categoria']}")
+
+        print("-" * 60)
+
+        print(f"Total de serviços: {len(servicos)}")
 
 
 if __name__ == "__main__":
