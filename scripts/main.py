@@ -1,56 +1,123 @@
 """
-Projeto BASE_SERVICOS
-Versão 0.3.0
+=========================================================
+Projeto : BASE_SERVICOS
+Arquivo : main.py
+Versão  : 0.1.0
+=========================================================
+
+Fluxo do programa:
+
+BASE_SERVICOS.xlsx
+        │
+        ▼
+BaseServicos
+        │
+        ▼
+Inspector
+        │
+        ▼
+Exportador
+        │
+        ▼
+RELATORIO_INSPECTOR.xlsx
 """
 
-from src.leitor import LeitorRelatorio
-from src.montador_base import MontadorBaseServicos
+from src.base_servicos import BaseServicos
+from src.inspector import Inspector
+from src.exportador import Exportador
 
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+ARQUIVO_ENTRADA = BASE_DIR / "dados" / "RELATORIO_PADRONIZADO.xlsx"
+ARQUIVO_SAIDA = BASE_DIR / "saida" / "RELATORIO_INSPECTOR.xlsx"
 
 def main():
 
     print("=" * 60)
-    print("Projeto BASE_SERVICOS")
-    print("Versão 0.3.0")
+    print("PROJETO BASE_SERVICOS")
+    print("INSPECTOR v0.1.0")
     print("=" * 60)
 
-    leitor = LeitorRelatorio()
+    # --------------------------------------------------
+    # Abre a base
+    # --------------------------------------------------
 
-    df = leitor.carregar()
+    base = BaseServicos(ARQUIVO_ENTRADA)
+    base.abrir()
 
-    montador = MontadorBaseServicos()
+    print(f"Contratos encontrados : {base.total_contratos}")
 
-    base = montador.montar(df)
+    # --------------------------------------------------
+    # Inicializa os componentes
+    # --------------------------------------------------
+
+    inspector = Inspector()
+    exportador = Exportador()
+
+    fichas = []
+
+    # --------------------------------------------------
+    # Processa todos os contratos
+    # --------------------------------------------------
+
+    for contrato in base.contratos():
+
+        resultado = inspector.analisar(
+
+            linha=contrato["linha"],
+
+            cliente=contrato["cliente"],
+
+            texto_servicos=contrato["servicos"]
+
+        )
+
+        fichas.extend(resultado)
+
+    # --------------------------------------------------
+    # Exporta relatório
+    # --------------------------------------------------
+
+    exportador.exportar(
+
+        fichas=fichas,
+
+        arquivo_saida=ARQUIVO_SAIDA
+
+    )
+
+    # --------------------------------------------------
+    # Estatísticas
+    # --------------------------------------------------
+
+    total_servicos = len(fichas)
+
+    servicos_validos = sum(
+        1 for ficha in fichas
+        if ficha.valido
+    )
+
+    servicos_invalidos = total_servicos - servicos_validos
+
+    total_problemas = inspector.total_problemas(fichas)
 
     print()
+    print("=" * 60)
+    print("RESUMO DA INSPEÇÃO")
+    print("=" * 60)
 
-    print(f"Contratos processados : {montador.total_contratos}")
-
-    print(f"Serviços encontrados  : {montador.total_servicos}")
-
-    print()
-
-    print("Primeiros registros da BASE_SERVICOS")
-
-    print("-" * 60)
-
-    for registro in base[:10]:
-
-        print(f"Contrato : {registro['contrato']}")
-
-        print(f"Cliente  : {registro['cliente']}")
-
-        print(f"Código   : {registro['codigo']}")
-
-        print(f"Plano    : {registro['plano']}")
-
-        print(f"Categoria: {registro['categoria']}")
-
-        print("-" * 60)
+    print(f"Contratos...............: {base.total_contratos}")
+    print(f"Serviços analisados.....: {total_servicos}")
+    print(f"Serviços válidos........: {servicos_validos}")
+    print(f"Serviços com problemas..: {servicos_invalidos}")
+    print(f"Problemas encontrados...: {total_problemas}")
 
     print()
-
-    print("BASE_SERVICOS criada com sucesso.")
+    print(f"Relatório gerado: {ARQUIVO_SAIDA}")
+    print()
+    print("Fim da inspeção.")
 
 
 if __name__ == "__main__":
