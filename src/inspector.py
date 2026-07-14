@@ -2,7 +2,7 @@
 =========================================================
 Projeto : BASE_SERVICOS
 Arquivo : inspector.py
-Versão  : 0.1.1
+Versão  : 0.2.0
 =========================================================
 """
 
@@ -22,53 +22,58 @@ class FichaInspecao:
     problemas: list[str] = field(default_factory=list)
 
     @property
-    def valido(self):
+    def valido(self) -> bool:
         return len(self.problemas) == 0
 
 
 class Inspector:
+    """Separa e inspeciona os serviços de cada contrato."""
 
-    def analisar(self, linha: int, cliente: str, texto_servicos: str):
-        fichas = []
+    def analisar(
+        self,
+        linha: int,
+        cliente: str,
+        texto_servicos: str
+    ) -> list[FichaInspecao]:
+        fichas: list[FichaInspecao] = []
 
         if texto_servicos is None:
             return fichas
 
         texto = str(texto_servicos).strip()
-
         if not texto:
             return fichas
 
         for servico in self._separar_servicos(texto):
             fichas.append(
-                self._analisar_servico(
-                    linha,
-                    cliente,
-                    servico
-                )
+                self._analisar_servico(linha, cliente, servico)
             )
 
         return fichas
 
-    def _separar_servicos(self, texto: str):
+    def _separar_servicos(self, texto: str) -> list[str]:
         texto = texto.replace("\r", " ").replace("\n", " ")
         texto = re.sub(r"\s+", " ", texto).strip()
 
-        partes = re.split(r'(?=C[ÓO]D\s)', texto, flags=re.IGNORECASE)
+        partes = re.split(
+            r"(?=C[ÓO]D(?:IGO)?\s)",
+            texto,
+            flags=re.IGNORECASE
+        )
 
-        servicos = []
+        return [
+            parte.strip(" ,;")
+            for parte in partes
+            if parte.strip(" ,;")
+        ]
 
-        for parte in partes:
-            parte = parte.strip(" ,;")
-
-            if parte:
-                servicos.append(parte)
-
-        return servicos
-
-    def _analisar_servico(self, linha, cliente, servico):
-
-        campos = [c.strip() for c in servico.split("|")]
+    def _analisar_servico(
+        self,
+        linha: int,
+        cliente: str,
+        servico: str
+    ) -> FichaInspecao:
+        campos = [campo.strip() for campo in servico.split("|")]
 
         ficha = FichaInspecao(
             linha_planilha=linha,
@@ -77,21 +82,19 @@ class Inspector:
             quantidade_campos=len(campos)
         )
 
-        if len(campos) > 0:
+        if len(campos) >= 1:
             ficha.codigo = campos[0]
 
-        if len(campos) > 1:
+        if len(campos) >= 2:
             ficha.plano = campos[1]
 
-        if len(campos) > 2:
+        if len(campos) >= 3:
             ficha.categoria = campos[2]
 
         self._validar(ficha)
-
         return ficha
 
-    def _validar(self, ficha):
-
+    def _validar(self, ficha: FichaInspecao) -> None:
         if ficha.quantidade_campos != 3:
             ficha.problemas.append(
                 f"Estrutura inválida ({ficha.quantidade_campos} campos)."
@@ -106,5 +109,6 @@ class Inspector:
         if not ficha.categoria.strip():
             ficha.problemas.append("Categoria vazia.")
 
-    def total_problemas(self, fichas):
-        return sum(len(f.problemas) for f in fichas)
+    @staticmethod
+    def total_problemas(fichas: list[FichaInspecao]) -> int:
+        return sum(len(ficha.problemas) for ficha in fichas)
