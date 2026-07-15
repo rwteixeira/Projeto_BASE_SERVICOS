@@ -2,7 +2,7 @@
 =========================================================
 Projeto : BASE_SERVICOS
 Arquivo : inspector.py
-Versão  : 0.2.0
+Versão  : 0.3.0
 =========================================================
 """
 
@@ -29,12 +29,7 @@ class FichaInspecao:
 class Inspector:
     """Separa e inspeciona os serviços de cada contrato."""
 
-    def analisar(
-        self,
-        linha: int,
-        cliente: str,
-        texto_servicos: str
-    ) -> list[FichaInspecao]:
+    def analisar(self, linha: int, cliente: str, texto_servicos: str) -> list[FichaInspecao]:
         fichas: list[FichaInspecao] = []
 
         if texto_servicos is None:
@@ -45,9 +40,7 @@ class Inspector:
             return fichas
 
         for servico in self._separar_servicos(texto):
-            fichas.append(
-                self._analisar_servico(linha, cliente, servico)
-            )
+            fichas.append(self._analisar_servico(linha, cliente, servico))
 
         return fichas
 
@@ -67,12 +60,7 @@ class Inspector:
             if parte.strip(" ,;")
         ]
 
-    def _analisar_servico(
-        self,
-        linha: int,
-        cliente: str,
-        servico: str
-    ) -> FichaInspecao:
+    def _analisar_servico(self, linha: int, cliente: str, servico: str) -> FichaInspecao:
         campos = [campo.strip() for campo in servico.split("|")]
 
         ficha = FichaInspecao(
@@ -84,10 +72,8 @@ class Inspector:
 
         if len(campos) >= 1:
             ficha.codigo = campos[0]
-
         if len(campos) >= 2:
             ficha.plano = campos[1]
-
         if len(campos) >= 3:
             ficha.categoria = campos[2]
 
@@ -99,13 +85,10 @@ class Inspector:
             ficha.problemas.append(
                 f"Estrutura inválida ({ficha.quantidade_campos} campos)."
             )
-
         if not ficha.codigo.strip():
             ficha.problemas.append("Código vazio.")
-
         if not ficha.plano.strip():
             ficha.problemas.append("Plano vazio.")
-
         if not ficha.categoria.strip():
             ficha.problemas.append("Categoria vazia.")
 
